@@ -203,7 +203,7 @@ function seeded(): string {
     title: "Coil the mooring lines",
     goal: "The mooring lines are coiled, dried and stowed in the forward locker.",
     prompt: "",
-    why: "The mooring lines were left wet on deck since the last tide.",
+    why: "While sounding the channel I found the mooring lines left wet on deck since the last tide. Wet lines stiffen in the locker, and the next crew to need them finds them short. Coiling them is not part of picking a channel, so I left them as they are.",
   });
   const cards = new CardStore(db);
   const card = (fields: Partial<Card> & Pick<Card, "id" | "title">): Card => ({
