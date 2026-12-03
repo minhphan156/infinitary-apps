@@ -1,5 +1,5 @@
 ---
-source: 4b4693e0c19eb812
+source: 575d7a442fee82c4
 title: Suscripciones y asignación
 description: Cómo agregar tus suscripciones de IA, leer cuánto queda de la asignación de tu plan y qué hace tu tripulación cuando se agota.
 ---
@@ -109,6 +109,13 @@ Sus ajustes van primero, cada uno con un interruptor que muestra si está activa
 
 Cuando tienes dos o más cuentas del proveedor que usa tu primer oficial, Configuración te deja elegir en cuál responde tu primer oficial.
 Una etiqueta **primer oficial** marca esa cuenta.
+
+## Modelos nuevos {#new-models}
+
+Cuando un proveedor empieza a ofrecer un modelo nuevo a una de tus cuentas, aparece en **Sin usar** dentro de **Modelos**, y una línea en tu feed lo indica.
+Infinitary revisa los modelos de cada cuenta al iniciarse, más o menos cada cuatro horas, poco después de que cambie tu plan y cuando abres **Inteligencia**.
+Una revisión no envía ningún prompt, así que no gasta nada de tu asignación.
+Las conexiones de Amazon Bedrock y de API personalizada no se revisan así.
 
 ## Cuando se agota una asignación {#when-an-allowance-runs-out}
 
