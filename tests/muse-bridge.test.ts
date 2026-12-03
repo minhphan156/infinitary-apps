@@ -64,6 +64,7 @@ describe("approved Muse bridge", () => {
   it("publishes only the approved explicit tools and validates inputs", async () => {
     const listed = await client.listTools();
     expect(listed.tools.map((tool) => tool.name)).toEqual([
+      "note",
       "say",
       "project_list",
       "task_list",
@@ -73,6 +74,7 @@ describe("approved Muse bridge", () => {
       "card_show",
       "watch",
     ]);
+    expect(listed.tools.find((tool) => tool.name === "note")?.description).toContain("record");
     expect(listed.tools.find((tool) => tool.name === "say")?.description).toContain("check state");
     const bad = await client.callTool({ name: "watch", arguments: { seconds: 51 } });
     expect(bad.isError).toBe(true);
@@ -149,6 +151,20 @@ describe("approved Muse bridge", () => {
       ["card", "list", "--json"],
       ["card", "show", "--full", "--json", "--", "card-1"],
     ]);
+  });
+  it("records an event with note and returns its id", async () => {
+    const answer = await client.callTool({
+      name: "note",
+      arguments: { text: "A harmless note; $(touch never)" },
+    });
+    expect(body(answer)).toEqual({ id: "note-12345", recorded: true, rules: 3 });
+    expect(answer.structuredContent).toEqual({ id: "note-12345", recorded: true, rules: 3 });
+    expect(calls().slice(-1)).toEqual([[
+      "note",
+      "--json",
+      "--",
+      "A harmless note; $(touch never)",
+    ]]);
   });
   it("returns a refusal and malformed JSON as errors without retrying", async () => {
     const refusal = await client.callTool({

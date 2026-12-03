@@ -6,6 +6,14 @@ if (args.includes("unavailable")) {
   process.exitCode = 1;
 } else if (args.includes("broken-json")) {
   process.stdout.write("{");
+} else if (args[0] === "note") {
+  console.log(
+    JSON.stringify({
+      id: "note-12345",
+      recorded: true,
+      rules: 3,
+    }),
+  );
 } else if (args[0] === "say") {
   console.log(JSON.stringify({ sent: "yes", to: "your first mate" }));
 } else if (args[0] === "watch") {

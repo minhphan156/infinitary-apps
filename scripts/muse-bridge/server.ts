@@ -24,6 +24,13 @@ const schema = (properties: object, required: string[] = []) => ({
 
 const tools: Tool[] = [
   {
+    name: "note",
+    description:
+      "Record an event. A receipt confirms it was recorded, not that rules caught it.",
+    inputSchema: schema({ text }, ["text"]),
+    args: (i) => ["note", "--json", "--", i.text as string],
+  },
+  {
     name: "say",
     description:
       "Send an ask to the first mate. A receipt does not mean a task was created. After a timeout, check state rather than sending again.",
