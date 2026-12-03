@@ -13,6 +13,10 @@
     {
       "name": "Bundled files",
       "why": "Ships with the app for the crew and a crewmate's shell to read or run"
+    },
+    {
+      "name": "Standalone clients",
+      "why": "Run outside the app with the person's authority"
     }
   ],
   "parts": [
@@ -73,8 +77,14 @@
     {
       "name": "task commands",
       "path": "resources/axi-bin",
-      "about": "The commands on a crewmate's search path",
+      "about": "The command launchers for the person and crew",
       "group": "Bundled files"
+    },
+    {
+      "name": "Muse bridge",
+      "path": "scripts/muse-bridge",
+      "about": "A stdio client bridge over the person's command",
+      "group": "Standalone clients"
     }
   ],
   "outside": [
@@ -132,6 +142,11 @@
     }
   ],
   "links": [
+    {
+      "from": "Muse bridge",
+      "to": "task commands",
+      "why": "passes approved requests through the person's local command"
+    },
     {
       "from": "renderer",
       "to": "preload",

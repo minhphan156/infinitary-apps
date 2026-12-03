@@ -17,6 +17,7 @@ src/renderer/src/generated/
 /self-map.json
 /replay-report.json
 /packaging/generated/
+/scripts/muse-bridge/dist/
 /vendor/
 /.bench/
 /tests/fixtures/run-evidence/test-results/
