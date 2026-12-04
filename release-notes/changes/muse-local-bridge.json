@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "muse-local-bridge",
+      "reason": "The standalone bridge is built and launched separately and does not change the packaged app."
+    }
+  ]
+}
