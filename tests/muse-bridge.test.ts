@@ -159,12 +159,9 @@ describe("approved Muse bridge", () => {
     });
     expect(body(answer)).toEqual({ id: "note-12345", recorded: true, rules: 3 });
     expect(answer.structuredContent).toEqual({ id: "note-12345", recorded: true, rules: 3 });
-    expect(calls().slice(-1)).toEqual([[
-      "note",
-      "--json",
-      "--",
-      "A harmless note; $(touch never)",
-    ]]);
+    expect(calls().slice(-1)).toEqual([
+      ["note", "--json", "--", "A harmless note; $(touch never)"],
+    ]);
   });
   it("returns a refusal and malformed JSON as errors without retrying", async () => {
     const refusal = await client.callTool({
