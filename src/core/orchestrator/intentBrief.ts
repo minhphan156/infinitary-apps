@@ -36,6 +36,7 @@ export type SpawnConstraintKind =
   | "tests-required"
   | "no-new-deps"
   | "minimal-diff"
+  | "web-research"
   | "free";
 
 /**
@@ -83,6 +84,8 @@ const CONSTRAINT_TEXT: Record<Exclude<SpawnConstraintKind, "free">, string> = {
   "tests-required": "tests required: the work must add or extend tests for its stated intent",
   "no-new-deps": "no new dependencies",
   "minimal-diff": "minimal diff: the smallest change that meets the goal",
+  "web-research":
+    "web-research: perform web research as an answer task; get browser tools for search and page opening; cite at least one opened source in report",
 };
 
 /** Fail-loud validation at the tool boundary; returns the normalized intent. */
@@ -110,7 +113,7 @@ export function parseSpawnIntent(input: {
     const kind = constraint.kind as SpawnConstraintKind;
     if (!(kind in CONSTRAINT_TEXT) && kind !== "free") {
       throw new Error(
-        `Unknown constraint kind "${constraint.kind}". Use read-only, operation, tests-required, no-new-deps, minimal-diff, or free.`,
+        `Unknown constraint kind "${constraint.kind}". Use read-only, operation, tests-required, no-new-deps, minimal-diff, web-research, or free.`,
       );
     }
     const text = constraint.text?.trim();
@@ -529,6 +532,8 @@ export function deliverableFor(
   assertDeliverableConstraints(intent);
   if (intent?.constraints?.some((constraint) => constraint.kind === "operation"))
     return "operation";
+  if (intent?.constraints?.some((constraint) => constraint.kind === "web-research"))
+    return "answer";
   if (!intent) {
     return isAnswerKind(kind) ? "answer" : "change";
   }
@@ -549,6 +554,13 @@ export function assertDeliverableConstraints(
   )
     throw new Error(
       "An operation makes an effect and cannot be read-only. Omit read-only, or use an answer task without operation or in_folder.",
+    );
+  if (
+    constraints.some((c) => c.kind === "web-research") &&
+    (folder || constraints.some((c) => c.kind === "operation"))
+  )
+    throw new Error(
+      "An operation makes an effect and cannot be web-research. Omit web-research, or use an answer task without operation or in_folder.",
     );
 }
 

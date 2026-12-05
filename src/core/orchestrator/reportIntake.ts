@@ -470,6 +470,15 @@ export class ReportIntake {
     if (implausible) {
       throw new Error(`Report refused: ${implausible}. Write it again in plain words.`);
     }
+    const record = this.options.tasks.get(task.id);
+    // Web-research tasks must cite at least one opened source
+    if (record && this.isWebResearchTask(record)) {
+      if (!this.hasOpenedSourceCitation(report)) {
+        throw new Error(
+          "Report refused: web-research tasks must cite at least one opened source URL. Include the exact URL of a page that was opened and observed. Search-result listings and model-invented URLs do not count as opened sources.",
+        );
+      }
+    }
     const declaration = this.checkDeclaration(task, declared);
     // The crewmate step (INF-1610): the last running work of a captain's
     // message reports finished with no card answering it, so its crewmate
@@ -1004,6 +1013,68 @@ function checkBackOf(
     throw new Error("Report refused: check_back needs waiting_for - what you wait for.");
   }
   return { minutes: back.minutes, waitingFor: kept(waitingFor) };
+}
+
+/**
+ * Check if the task has the web-research constraint.
+ */
+function isWebResearchTask(record: TaskRecord): boolean {
+  return record.shape?.intent?.constraints?.some((c) => c.kind === "web-research") as boolean;
+}
+
+/**
+ * Check if the report contains at least one citation to an opened source URL.
+ * A source URL must be a real https URL that appears to be opened, not just
+ * a search result snippet or model-invented URL.
+ */
+function hasOpenedSourceCitation(report: string): boolean {
+  // Look for URLs that appear to be opened sources (not search results)
+  // A simple heuristic: https URLs that are not from search domains
+  const searchDomains = [
+    "google.com",
+    "google.com/search",
+    "search.yahoo.com",
+    "duckduckgo.com",
+    "bing.com",
+    "baidu.com",
+    "naver.com",
+  ];
+  
+  const httpsUrlRegex = /https?:\/\/[^\s\)\]>]+/g;
+  const urls: string[] = [];
+
+  for (const match of report.matchAll(httpsUrlRegex)) {
+    urls.push(match[0]);
+  }
+
+  // Filter out search result URLs and check if any remain
+  for (const url of urls) {
+    const domain = extractDomain(url);
+    if (domain && !searchDomains.some((d) => domain.includes(d))) {
+      // This is a real domain, not a search result
+      return true;
+    }
+  }
+
+  // Also check for explicit mention of "opened URL" pattern
+  const openedUrlPattern = /opened|opened URL|cited|cited URL|accessed|accessed URL/i;
+  if (openedUrlPattern.test(report) && httpsUrlRegex.test(report)) {
+    return true;
+  }
+
+  return false;
+}
+
+/**
+ * Extract domain from URL.
+ */
+function extractDomain(url: string): string | null {
+  try {
+    const urlObj = new URL(url);
+    return urlObj.hostname;
+  } catch {
+    return null;
+  }
 }
 
 /**

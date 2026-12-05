@@ -1078,3 +1078,35 @@ describe("operations deliverable", () => {
     expect(() => assertDeliverableConstraints(answer, true)).toThrow("cannot be read-only");
   });
 });
+
+describe("web-research deliverable", () => {
+  const intent = parseSpawnIntent({
+    goal: "Research the latest vLLM metrics and document them",
+    user_words: "do web research",
+    constraints: [{ kind: "web-research" }],
+  });
+
+  it("derives an answer independently of a classifier kind", () => {
+    for (const kind of ["unclear", "fix", "chore", "research", "implement"] as const)
+      expect(deliverableFor(intent, kind)).toBe("answer");
+  });
+
+  it("refuses conflicting declarations with operation", () => {
+    expect(() =>
+      parseSpawnIntent({
+        goal: "Do web research and make changes",
+        user_words: "research and change",
+        constraints: [{ kind: "web-research" }, { kind: "operation" }],
+      }),
+    ).toThrow("cannot be web-research");
+  });
+
+  it("renders web-research as the canonical constraint sentence", () => {
+    const brief = renderIntentBrief(intent, "direct-pr");
+    expect(brief).toContain(
+      "- web-research: perform web research as an answer task; get browser tools for search and page opening; cite at least one opened source in report",
+    );
+  });
+});
+
+// End of tests
