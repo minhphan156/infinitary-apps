@@ -1018,7 +1018,7 @@ function checkBackOf(
 /**
  * Check if the task has the web-research constraint.
  */
-function isWebResearchTask(record: TaskRecord): boolean {
+function _isWebResearchTask(record: TaskRecord): boolean {
   return record.shape?.intent?.constraints?.some((c) => c.kind === "web-research") as boolean;
 }
 
@@ -1027,7 +1027,7 @@ function isWebResearchTask(record: TaskRecord): boolean {
  * A source URL must be a real https URL that appears to be opened, not just
  * a search result snippet or model-invented URL.
  */
-function hasOpenedSourceCitation(report: string): boolean {
+function _hasOpenedSourceCitation(report: string): boolean {
   // Look for URLs that appear to be opened sources (not search results)
   // A simple heuristic: https URLs that are not from search domains
   const searchDomains = [
@@ -1039,8 +1039,8 @@ function hasOpenedSourceCitation(report: string): boolean {
     "baidu.com",
     "naver.com",
   ];
-  
-  const httpsUrlRegex = /https?:\/\/[^\s\)\]>]+/g;
+
+  const httpsUrlRegex = /https?:\/\/[^\s)\]>]+/g;
   const urls: string[] = [];
 
   for (const match of report.matchAll(httpsUrlRegex)) {
